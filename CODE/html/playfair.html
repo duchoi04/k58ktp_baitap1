@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Mật mã Playfair</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f9; }
+    h2 { color: #2c3e50; }
+    textarea, input { width: 100%; padding: 8px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; background: #27ae60; color: white; }
+    button:hover { background: #219150; }
+    .result { margin-top: 15px; padding: 10px; border: 1px solid #ddd; background: #fff; border-radius: 5px; }
+    pre { background: #eee; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Mã hóa & Giải mã Playfair Cipher</h2>
+
+  <label>Văn bản:</label>
+  <textarea id="plaintext" rows="3">HELLO</textarea>
+
+  <label>Khóa:</label>
+  <input id="key" value="MONARCHY">
+
+  <button onclick="encrypt()">Mã hóa</button>
+  <button onclick="decrypt()">Giải mã</button>
+
+  <div class="result">
+    <b>Kết quả:</b>
+    <div id="output"></div>
+  </div>
+
+  <h3>Bảng 5x5 (tạo từ khóa):</h3>
+  <pre id="matrix"></pre>
+
+<script>
+function generateMatrix(key) {
+  key = key.toUpperCase().replace(/J/g, "I");
+  let seen = {};
+  let alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // không có J
+  let result = [];
+
+  // thêm key trước
+  for (let ch of key) {
+    if (!seen[ch] && alphabet.includes(ch)) {
+      seen[ch] = true;
+      result.push(ch);
+    }
+  }
+  // thêm các chữ cái còn lại
+  for (let ch of alphabet) {
+    if (!seen[ch]) {
+      seen[ch] = true;
+      result.push(ch);
+    }
+  }
+
+  // matrix 5x5
+  let matrix = [];
+  for (let i = 0; i < 5; i++) {
+    matrix.push(result.slice(i * 5, i * 5 + 5));
+  }
+
+  // hiển thị
+  document.getElementById("matrix").innerText = matrix.map(r => r.join(" ")).join("\n");
+  return matrix;
+}
+
+function preprocessText(text, encrypting = true) {
+  text = text.toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+  let pairs = [];
+  for (let i = 0; i < text.length; i++) {
+    let a = text[i];
+    let b = (i + 1 < text.length) ? text[i + 1] : "X";
+    if (a === b) {
+      pairs.push([a, "X"]);
+    } else {
+      pairs.push([a, b]);
+      i++;
+    }
+  }
+  if (pairs[pairs.length - 1].length === 1) {
+    pairs[pairs.length - 1].push("X");
+  }
+  return pairs;
+}
+
+function findPosition(matrix, letter) {
+  for (let i = 0; i < 5; i++) {
+    for (let j = 0; j < 5; j++) {
+      if (matrix[i][j] === letter) return [i, j];
+    }
+  }
+  return null;
+}
+
+function encrypt() {
+  let text = document.getElementById("plaintext").value;
+  let key = document.getElementById("key").value;
+  let matrix = generateMatrix(key);
+
+  let pairs = preprocessText(text, true);
+  let ciphertext = "";
+
+  for (let [a, b] of pairs) {
+    let [row1, col1] = findPosition(matrix, a);
+    let [row2, col2] = findPosition(matrix, b);
+
+    if (row1 === row2) { // cùng hàng
+      ciphertext += matrix[row1][(col1 + 1) % 5];
+      ciphertext += matrix[row2][(col2 + 1) % 5];
+    } else if (col1 === col2) { // cùng cột
+      ciphertext += matrix[(row1 + 1) % 5][col1];
+      ciphertext += matrix[(row2 + 1) % 5][col2];
+    } else { // hình chữ nhật
+      ciphertext += matrix[row1][col2];
+      ciphertext += matrix[row2][col1];
+    }
+  }
+
+  document.getElementById("output").innerText = ciphertext;
+}
+
+function decrypt() {
+  let text = document.getElementById("plaintext").value;
+  let key = document.getElementById("key").value;
+  let matrix = generateMatrix(key);
+
+  text = text.toUpperCase().replace(/[^A-Z]/g, "");
+  let pairs = [];
+  for (let i = 0; i < text.length; i += 2) {
+    pairs.push([text[i], text[i+1]]);
+  }
+
+  let plaintext = "";
+
+  for (let [a, b] of pairs) {
+    let [row1, col1] = findPosition(matrix, a);
+    let [row2, col2] = findPosition(matrix, b);
+
+    if (row1 === row2) {
+      plaintext += matrix[row1][(col1 + 4) % 5];
+      plaintext += matrix[row2][(col2 + 4) % 5];
+    } else if (col1 === col2) {
+      plaintext += matrix[(row1 + 4) % 5][col1];
+      plaintext += matrix[(row2 + 4) % 5][col2];
+    } else {
+      plaintext += matrix[row1][col2];
+      plaintext += matrix[row2][col1];
+    }
+  }
+
+  document.getElementById("output").innerText = plaintext;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Caesar Cipher</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button { margin: 5px; }
+  </style>
+  <script>
+    function caesarEncrypt(text, shift) {
+      return text.toUpperCase().replace(/[A-Z]/g, c =>
+        String.fromCharCode((c.charCodeAt(0)-65+shift)%26+65)
+      );
+    }
+    function caesarDecrypt(text, shift) {
+      return text.toUpperCase().replace(/[A-Z]/g, c =>
+        String.fromCharCode((c.charCodeAt(0)-65-shift+26)%26+65)
+      );
+    }
+    function runCaesar(mode) {
+      let text = document.getElementById("input").value;
+      let shift = parseInt(document.getElementById("key").value);
+      document.getElementById("output").value =
+        (mode==="enc"? caesarEncrypt(text,shift) : caesarDecrypt(text,shift));
+    }
+  </script>
+</head>
+<body>
+  <h2>Caesar Cipher</h2>
+  <input id="input" placeholder="Nhập văn bản">
+  <input id="key" type="number" value="3" min="1" max="25">
+  <button onclick="runCaesar('enc')">Mã hóa</button>
+  <button onclick="runCaesar('dec')">Giải mã</button>
+  <br>
+  <textarea id="output" rows="3" cols="40" readonly></textarea>
+</body>
+</html>

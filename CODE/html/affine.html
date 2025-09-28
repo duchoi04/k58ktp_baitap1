@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Affine Cipher</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button { margin: 5px; }
+  </style>
+  <script>
+    // Hàm tính gcd
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    // Hàm tìm nghịch đảo modulo 26
+    function modInverse(a, m) {
+      a = ((a % m) + m) % m;
+      for (let x = 1; x < m; x++) {
+        if ((a * x) % m === 1) return x;
+      }
+      return null;
+    }
+
+    function affineEncrypt(text, a, b) {
+      if (gcd(a, 26) !== 1) {
+        alert("a phải nguyên tố cùng nhau với 26!");
+        return "";
+      }
+      return text.toUpperCase().replace(/[A-Z]/g, c =>
+        String.fromCharCode(((a * (c.charCodeAt(0) - 65) + b) % 26) + 65)
+      );
+    }
+
+    function affineDecrypt(text, a, b) {
+      let a_inv = modInverse(a, 26);
+      if (a_inv === null) {
+        alert("Không tìm được nghịch đảo của a!");
+        return "";
+      }
+      return text.toUpperCase().replace(/[A-Z]/g, c =>
+        String.fromCharCode(((a_inv * ((c.charCodeAt(0) - 65 - b + 26))) % 26) + 65)
+      );
+    }
+
+    function runAffine(mode) {
+      let text = document.getElementById("input").value;
+      let a = parseInt(document.getElementById("a").value);
+      let b = parseInt(document.getElementById("b").value);
+      document.getElementById("output").value =
+        (mode==="enc"? affineEncrypt(text,a,b) : affineDecrypt(text,a,b));
+    }
+  </script>
+</head>
+<body>
+  <h2>Affine Cipher</h2>
+  <input id="input" placeholder="Nhập văn bản">
+  <br>
+  <label>a: <input id="a" type="number" value="5"></label>
+  <label>b: <input id="b" type="number" value="8"></label>
+  <br>
+  <button onclick="runAffine('enc')">Mã hóa</button>
+  <button onclick="runAffine('dec')">Giải mã</button>
+  <br>
+  <textarea id="output" rows="3" cols="40" readonly></textarea>
+</body>
+</html>

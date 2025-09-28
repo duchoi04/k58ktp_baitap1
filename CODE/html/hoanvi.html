@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Permutation Cipher</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    input, textarea, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 100%;
+      max-width: 500px;
+    }
+    button {
+      cursor: pointer;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    h2 {
+      color: #333;
+    }
+    .output {
+      margin-top: 15px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h2>Permutation Cipher (Hoán vị)</h2>
+  <label>Văn bản gốc:</label><br>
+  <textarea id="plain" rows="3"></textarea><br>
+
+  <label>Khóa hoán vị (vd: 3,1,4,2):</label><br>
+  <input type="text" id="key" placeholder="Nhập dãy số phân cách bởi dấu phẩy"><br>
+
+  <button onclick="encrypt()">Mã hóa</button>
+  <button onclick="decrypt()">Giải mã</button>
+
+  <div class="output">
+    <p><b>Kết quả:</b></p>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    function parseKey(keyStr) {
+      return keyStr.split(',').map(x => parseInt(x.trim()));
+    }
+
+    function encrypt() {
+      let text = document.getElementById("plain").value.replace(/\s+/g, '');
+      let key = parseKey(document.getElementById("key").value);
+      let blockSize = key.length;
+      let result = "";
+
+      // Chia văn bản thành các block có độ dài = blockSize
+      for (let i = 0; i < text.length; i += blockSize) {
+        let block = text.slice(i, i + blockSize).split('');
+        let encryptedBlock = [];
+        for (let j = 0; j < key.length; j++) {
+          encryptedBlock[j] = block[key[j] - 1] || 'X'; // padding bằng 'X'
+        }
+        result += encryptedBlock.join('');
+      }
+      document.getElementById("result").innerText = result;
+    }
+
+    function decrypt() {
+      let text = document.getElementById("plain").value.replace(/\s+/g, '');
+      let key = parseKey(document.getElementById("key").value);
+      let blockSize = key.length;
+      let result = "";
+
+      for (let i = 0; i < text.length; i += blockSize) {
+        let block = text.slice(i, i + blockSize).split('');
+        let decryptedBlock = [];
+        for (let j = 0; j < key.length; j++) {
+          decryptedBlock[key[j] - 1] = block[j] || 'X';
+        }
+        result += decryptedBlock.join('');
+      }
+      document.getElementById("result").innerText = result;
+    }
+  </script>
+</body>
+</html>
